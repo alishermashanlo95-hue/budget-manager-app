@@ -41,6 +41,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Set Android version 2.0
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          sed -i 's/versionCode [0-9]\+/versionCode 2/' "$GRADLE_FILE"
+          sed -i 's/versionName "[^"]\+"/versionName "2.0"/' "$GRADLE_FILE"
+          grep -E "versionCode|versionName" "$GRADLE_FILE"
+
       - name: Build Debug APK
         run: |
           cd android
