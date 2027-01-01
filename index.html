@@ -22,20 +22,21 @@
 
   .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
   .header h1 { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fx-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+  .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .fx-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .fx-btn:active { background: var(--card-hover); }
 
   .budget-selector-bar { display: flex; gap: 6px; margin-bottom: 10px; align-items: center; }
   .budget-select, .currency-select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; outline: none; min-width: 0; }
   .budget-select { flex: 1; }
-  .currency-select { width: 148px; flex-shrink: 0; }
+  .currency-select { width: 100%; }
   .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 12px; width: 42px; height: 42px; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
   .icon-btn:active { background: var(--card-hover); }
   .icon-btn.danger { color: var(--danger); }
 
-  .fx-status { font-size: 12px; color: var(--muted); margin-bottom: 14px; display: flex; justify-content: space-between; gap: 8px; }
-  .fx-status.ok { color: var(--green); }
-  .fx-status.warn { color: var(--yellow); }
+  .fx-status { font-size: 12px; color: var(--muted); margin-bottom: 14px; display: flex; flex-direction: column; gap: 3px; }
+  .fx-status.ok #fxText { color: var(--green); }
+  .fx-status.warn #fxText { color: var(--yellow); }
 
   .summary-card { background: var(--card); border-radius: 16px; padding: 18px; border: 1px solid var(--border); margin-bottom: 16px; }
   .summary-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
@@ -50,7 +51,7 @@
   .budget-input-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
   .input-wrap { position: relative; display: flex; align-items: center; }
   .input-wrap span { position: absolute; left: 14px; color: var(--muted); font-weight: 600; font-size: 15px; }
-  .input-wrap input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px 12px 46px; color: var(--text); font-size: 18px; font-weight: 600; outline: none; }
+  .input-wrap input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px 12px 54px; color: var(--text); font-size: 18px; font-weight: 600; outline: none; }
   .input-wrap input:focus { border-color: var(--blue); }
 
   .bar-container { margin-top: 18px; }
@@ -70,7 +71,7 @@
   .field { margin-top: 14px; }
   .field-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
   .field-label { font-size: 13px; color: var(--text); flex: 1; }
-  .field-num { width: 92px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; color: var(--text); font-size: 14px; font-weight: 600; text-align: right; outline: none; }
+  .field-num { width: 96px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; color: var(--text); font-size: 14px; font-weight: 600; text-align: right; outline: none; }
   .field-del { background: none; border: none; color: var(--muted); font-size: 16px; padding: 4px; cursor: pointer; }
   input[type="range"] { width: 100%; accent-color: var(--blue); height: 6px; border-radius: 4px; background: var(--bg); outline: none; }
 
@@ -90,7 +91,10 @@
 
 <div class="header">
   <h1 id="appTitle">Бюджет</h1>
-  <button class="fx-btn" id="refreshRatesBtn">🔄 Курс</button>
+  <div class="header-actions">
+    <button class="fx-btn" id="clearFxBtn" title="Очистить кэш курсов">🧹 Кэш</button>
+    <button class="fx-btn" id="refreshRatesBtn">🔄 Курс</button>
+  </div>
 </div>
 
 <div class="budget-selector-bar">
@@ -101,10 +105,10 @@
 </div>
 
 <div class="budget-selector-bar">
-  <select id="currencySelect" class="currency-select" style="width:100%;"></select>
+  <select id="currencySelect" class="currency-select"></select>
 </div>
 
-<div class="fx-status" id="fxStatus">
+<div class="fx-status warn" id="fxStatus">
   <span id="fxText">Курсы: загрузка...</span>
   <span id="fxPair"></span>
 </div>
@@ -146,9 +150,8 @@
   <button class="btn" id="resetBtn">Сбросить</button>
 </div>
 
-<div class="footer-note">Курсы кэшируются для офлайна; списки сохраняются на телефоне</div>
+<div class="footer-note">Суммы хранятся в USD и пересчитываются по актуальному курсу</div>
 
-<!-- Модалка: новый расход -->
 <div class="modal" id="addModal">
   <div class="modal-box">
     <h3>Новый расход</h3>
@@ -166,11 +169,10 @@
   </div>
 </div>
 
-<!-- Модалка: создать / переименовать список -->
 <div class="modal" id="budgetNameModal">
   <div class="modal-box">
     <h3 id="budgetModalTitle">Новый бюджет</h3>
-    <input type="text" id="budgetNameInput" placeholder="Например: Поездка в Таиланд">
+    <input type="text" id="budgetNameInput" placeholder="Например: Поездка в Китай">
     <div class="actions" style="margin-top:4px;">
       <button class="btn" id="cancelBudgetModal">Отмена</button>
       <button class="btn btn-primary" id="saveBudgetModal">Сохранить</button>
@@ -180,30 +182,12 @@
 
 <script>
 const CURRENCY_LABELS = {
-  USD: '🇺🇸 USD ($)',
-  EUR: '🇪🇺 EUR (€)',
-  SEK: '🇸🇪 SEK (kr)',
-  CNY: '🇨🇳 CNY (¥)',
-  UZS: '🇺🇿 UZS (сўм)',
-  KZT: '🇰🇿 KZT (₸)',
-  RUB: '🇷🇺 RUB (₽)',
-  GBP: '🇬🇧 GBP (£)',
-  JPY: '🇯🇵 JPY (¥)',
-  THB: '🇹🇭 THB (฿)',
-  MYR: '🇲🇾 MYR (RM)',
-  IDR: '🇮🇩 IDR (Rp)',
-  CHF: '🇨🇭 CHF',
-  AED: '🇦🇪 AED',
-  TRY: '🇹🇷 TRY (₺)',
-  KRW: '🇰🇷 KRW (₩)',
-  HKD: '🇭🇰 HKD',
-  SGD: '🇸🇬 SGD',
-  CAD: '🇨🇦 CAD',
-  AUD: '🇦🇺 AUD',
-  INR: '🇮🇳 INR (₹)',
-  PLN: '🇵🇱 PLN (zł)',
-  NOK: '🇳🇴 NOK',
-  DKK: '🇩🇰 DKK'
+  USD: '🇺🇸 USD ($)', EUR: '🇪🇺 EUR (€)', SEK: '🇸🇪 SEK (kr)', CNY: '🇨🇳 CNY (¥)',
+  UZS: '🇺🇿 UZS (сўм)', KZT: '🇰🇿 KZT (₸)', RUB: '🇷🇺 RUB (₽)', GBP: '🇬🇧 GBP (£)',
+  JPY: '🇯🇵 JPY (¥)', THB: '🇹🇭 THB (฿)', MYR: '🇲🇾 MYR (RM)', IDR: '🇮🇩 IDR (Rp)',
+  CHF: '🇨🇭 CHF', AED: '🇦🇪 AED', TRY: '🇹🇷 TRY (₺)', KRW: '🇰🇷 KRW (₩)',
+  HKD: '🇭🇰 HKD', SGD: '🇸🇬 SGD', CAD: '🇨🇦 CAD', AUD: '🇦🇺 AUD',
+  INR: '🇮🇳 INR (₹)', PLN: '🇵🇱 PLN (zł)', NOK: '🇳🇴 NOK', DKK: '🇩🇰 DKK'
 };
 
 const FALLBACK_RATES = {
@@ -213,14 +197,14 @@ const FALLBACK_RATES = {
   PLN: 4.05, NOK: 11.2, DKK: 6.9
 };
 
-const FX_CACHE_KEY = 'fx_rates_cache_v1';
+const FX_CACHE_KEY = 'fx_rates_cache_v2';
 
 function loadFxCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY));
-    if (cached && cached.rates && cached.rates.USD === 1) return cached;
+    if (cached && cached.rates && Number(cached.rates.USD) === 1) return cached;
   } catch (_) {}
-  return { rates: { ...FALLBACK_RATES }, updatedAt: null, source: 'fallback' };
+  return { rates: { ...FALLBACK_RATES }, updatedAt: null, source: 'fallback', provider: 'fallback' };
 }
 
 let fxState = loadFxCache();
@@ -268,7 +252,10 @@ let budgetModalMode = 'new';
 
 function save() { localStorage.setItem('budgets_store_v2', JSON.stringify(store)); }
 function current() { return store.list.find(b => b.id === store.activeId) || store.list[0]; }
-function getRate(code) { return fxState.rates[code] || FALLBACK_RATES[code] || 1; }
+function getRate(code) {
+  const r = fxState.rates && fxState.rates[code];
+  return (typeof r === 'number' && isFinite(r) && r > 0) ? r : (FALLBACK_RATES[code] || 1);
+}
 
 function fmt(usdVal) {
   const code = current().currency;
@@ -280,8 +267,8 @@ function fmt(usdVal) {
 function renderCurrencySelect() {
   const sel = document.getElementById('currencySelect');
   const activeCode = current().currency;
-  const codes = Object.keys(fxState.rates).sort((a, b) => {
-    const prio = ['USD', 'EUR', 'SEK', 'CNY', 'UZS', 'KZT', 'RUB'];
+  const prio = ['USD', 'EUR', 'SEK', 'CNY', 'UZS', 'KZT', 'RUB'];
+  const codes = Object.keys(fxState.rates || FALLBACK_RATES).sort((a, b) => {
     const ia = prio.indexOf(a), ib = prio.indexOf(b);
     if (ia !== -1 && ib !== -1) return ia - ib;
     if (ia !== -1) return -1;
@@ -305,43 +292,119 @@ function renderFxStatus() {
   const pairEl = document.getElementById('fxPair');
   const code = current().currency;
   const rate = getRate(code);
+  const prov = fxState.provider || fxState.source || 'cache';
 
-  pairEl.textContent = code === 'USD' ? '' : `1 USD = ${rate >= 100 ? Math.round(rate) : rate.toFixed(2)} ${code}`;
+  pairEl.textContent = code === 'USD'
+    ? `Источник: ${prov}`
+    : `1 USD = ${rate.toFixed(4)} ${code} · ${prov}`;
 
   if (fxState.source === 'live' && fxState.updatedAt) {
     statusEl.className = 'fx-status ok';
     const dt = new Date(fxState.updatedAt);
-    textEl.textContent = `Курс онлайн · ${dt.toLocaleDateString('ru-RU')} ${dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+    textEl.textContent = `Курс онлайн · ${dt.toLocaleDateString('ru-RU')} ${dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
   } else if (fxState.updatedAt) {
     statusEl.className = 'fx-status warn';
-    textEl.textContent = 'Офлайн: сохранённый курс';
+    textEl.textContent = 'Кэш (не удалось обновить)';
   } else {
     statusEl.className = 'fx-status warn';
-    textEl.textContent = 'Офлайн: базовый курс';
+    textEl.textContent = 'Базовый курс (офлайн)';
+  }
+}
+
+async function fetchJsonWithTimeout(url, ms = 8000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(id);
   }
 }
 
 async function fetchLiveRates() {
   const btn = document.getElementById('refreshRatesBtn');
+  const textEl = document.getElementById('fxText');
+  const statusEl = document.getElementById('fxStatus');
   btn.textContent = '⏳...';
-  try {
-    const res = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (!data || !data.rates || !data.rates.USD) throw new Error('Bad data');
 
-    fxState = {
-      rates: data.rates,
-      updatedAt: Date.now(),
-      source: 'live'
-    };
-    localStorage.setItem(FX_CACHE_KEY, JSON.stringify(fxState));
-  } catch (_) {
-    fxState.source = 'cached';
-  } finally {
-    btn.textContent = '🔄 Курс';
-    renderCategories();
+  const errors = [];
+  let rates = null;
+  let provider = '';
+
+  // 1. open.er-api.com
+  try {
+    const d = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD?t=' + Date.now());
+    if (d && d.result === 'success' && d.rates && typeof d.rates.SEK === 'number') {
+      rates = { ...d.rates, USD: 1 };
+      provider = 'er-api';
+    } else {
+      errors.push('er-api: bad payload');
+    }
+  } catch (e) {
+    errors.push('er-api: ' + (e.name === 'AbortError' ? 'timeout' : e.message));
   }
+
+  // 2. frankfurter.app (от EUR пересчитываем в USD)
+  if (!rates) {
+    try {
+      const d = await fetchJsonWithTimeout('https://api.frankfurter.app/latest?from=EUR&t=' + Date.now());
+      const usdPerEur = d && d.rates && d.rates.USD;
+      if (usdPerEur) {
+        rates = { USD: 1, EUR: 1 / usdPerEur };
+        for (const [k, v] of Object.entries(d.rates)) {
+          rates[k] = v / usdPerEur;
+        }
+        provider = 'frankfurter';
+      } else {
+        errors.push('frankfurter: no USD');
+      }
+    } catch (e) {
+      errors.push('frankfurter: ' + (e.name === 'AbortError' ? 'timeout' : e.message));
+    }
+  }
+
+  // 3. jsdelivr currency-api
+  if (!rates) {
+    try {
+      const d = await fetchJsonWithTimeout('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json?t=' + Date.now());
+      if (d && d.usd && typeof d.usd.sek === 'number') {
+        rates = { USD: 1 };
+        for (const [k, v] of Object.entries(d.usd)) {
+          rates[k.toUpperCase()] = v;
+        }
+        provider = 'jsdelivr';
+      } else {
+        errors.push('jsdelivr: bad payload');
+      }
+    } catch (e) {
+      errors.push('jsdelivr: ' + (e.name === 'AbortError' ? 'timeout' : e.message));
+    }
+  }
+
+  btn.textContent = '🔄 Курс';
+
+  if (!rates) {
+    fxState.source = 'cached';
+    statusEl.className = 'fx-status warn';
+    textEl.textContent = 'Ошибка: ' + errors.join(' | ');
+    renderFxStatus();
+    return;
+  }
+
+  localStorage.removeItem(FX_CACHE_KEY);
+  fxState = { rates, updatedAt: Date.now(), source: 'live', provider };
+  localStorage.setItem(FX_CACHE_KEY, JSON.stringify(fxState));
+  renderCategories();
+}
+
+function clearFxCache() {
+  localStorage.removeItem(FX_CACHE_KEY);
+  localStorage.removeItem('fx_rates_cache_v1');
+  fxState = { rates: { ...FALLBACK_RATES }, updatedAt: null, source: 'fallback', provider: 'fallback' };
+  renderCategories();
+  fetchLiveRates();
 }
 
 function renderSelector() {
@@ -466,6 +529,7 @@ function renderCategories() {
 }
 
 document.getElementById('refreshRatesBtn').onclick = fetchLiveRates;
+document.getElementById('clearFxBtn').onclick = clearFxCache;
 document.getElementById('currencySelect').onchange = (e) => {
   current().currency = e.target.value;
   save(); renderCategories();
